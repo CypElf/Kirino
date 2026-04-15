@@ -5,6 +5,7 @@ import { scheduleBirthday } from "../lib/birthday/schedule"
 
 export function eventHandler(bot: Kirino) {
     bot.once("ready", async () => {
+        updateActivity(bot)
         setInterval(() => updateActivity(bot), 60 * 60 * 1000) // Refresh every 1h
 
         const userBirthdays = bot.db.prepare("SELECT * FROM birthdays").all() as Birthday[]
