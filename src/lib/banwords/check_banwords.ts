@@ -9,7 +9,7 @@ export default function checkBanwords(bot: Kirino, msg: Message | PartialMessage
 
         const emojiMatches = msg.content?.match(/<:(.*?):[0-9]*>/gm)
         let emojiNames: string[] | undefined
-        if (emojiMatches) emojiNames = emojiMatches.map(emoji => emoji.split(":")[1].split(":")[0])
+        if (emojiMatches) emojiNames = emojiMatches.map(emoji => emoji.split(":")[1]!.split(":")[0]!)
 
         const messageArray = msg.content?.split(" ")
         if (!messageArray) return
