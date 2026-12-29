@@ -4,25 +4,37 @@ on:
   push:
     branches: [master]
 
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy
+
 jobs:
+  check:
+    uses: ./.github/workflows/lint.yml
+
   deploy:
+    needs: check
     runs-on: ubuntu-latest
     steps:
       - name: Deploy Kirino
-        uses: appleboy/ssh-action@master
+        uses: appleboy/ssh-action@0ff4204d59e8e51228ff73bce53f80d53301dee2 # v1.2.5
         with:
           host: ${{secrets.SSH_HOST}}
           username: ${{secrets.SSH_LOGIN}}
           key: ${{secrets.SSH_KEY}}
           port: ${{secrets.SSH_PORT}}
           script: |
-            cd kirino
-            git reset --hard
-            git pull "https://${{secrets.SSH_LOGIN}}:${{secrets.SSH_GITHUB_TOKEN}}@github.com/CypElf/Kirino.git" master
             source ~/.nvm/nvm.sh
             nvm use --lts
             export BUN_INSTALL="$HOME/.bun"
             export PATH="$BUN_INSTALL/bin:$PATH"
-            bun install
+
+            set -e
+            cd kirino
+            git fetch "https://${{secrets.SSH_LOGIN}}:${{secrets.SSH_GITHUB_TOKEN}}@github.com/CypElf/Kirino.git" master
+            git reset --hard ${{github.sha}}
+            bun install --frozen-lockfile
             bun registerProd
             pm2 restart kirino

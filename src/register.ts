@@ -43,6 +43,7 @@ async function register() {
     }
     catch (err) {
         console.error(err)
+        process.exitCode = 1 // lets the deploy script know that it failed
     }
 }
 
