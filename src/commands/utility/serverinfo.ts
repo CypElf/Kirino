@@ -33,7 +33,7 @@ export const command: KirinoCommand = {
 
         let i = 0
         emojis.forEach(emoji => {
-            if (emojisArray[i].length + emoji.toString().length + 3 > 1024) {
+            if (emojisArray[i]!.length + emoji.toString().length + 3 > 1024) {
                 i++
                 emojisArray.push(emoji.toString())
             }
@@ -42,7 +42,7 @@ export const command: KirinoCommand = {
             }
         })
 
-        if (emojisArray[i].length + displayedEmojisCount.length > 1024) {
+        if (emojisArray[i]!.length + displayedEmojisCount.length > 1024) {
             emojisArray.push(displayedEmojisCount.toString())
         }
         else {

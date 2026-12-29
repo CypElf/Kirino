@@ -22,7 +22,8 @@ export function eventHandler(bot: Kirino) {
 // ------------------------------------------------------------- utility functions
 
 function checkAfk(bot: Kirino, msg: Message | PartialMessage) {
-    if (!msg.author) return
+    const msgChannel = msg.channel
+    if (!msg.author || !msgChannel.isSendable()) return
     const mentions = msg.mentions.users
 
     const afkRequest = bot.db.prepare("SELECT * FROM afk WHERE user_id = ?")
@@ -33,10 +34,10 @@ function checkAfk(bot: Kirino, msg: Message | PartialMessage) {
         if (mentionnedAfkRow) {
             if (mentionnedAfkRow.user_id !== msg.author.id) {
                 if (mentionnedAfkRow.reason) {
-                    msg.channel.send(`**${mention.username}**` + t("messageCreate:afk_with_reason") + mentionnedAfkRow.reason)
+                    msgChannel.send(`**${mention.username}**` + t("messageCreate:afk_with_reason") + mentionnedAfkRow.reason)
                 }
                 else {
-                    msg.channel.send(`**${mention.username}**` + t("messageCreate:afk_without_reason"))
+                    msgChannel.send(`**${mention.username}**` + t("messageCreate:afk_without_reason"))
                 }
             }
         }
@@ -52,7 +53,8 @@ function checkAfk(bot: Kirino, msg: Message | PartialMessage) {
 }
 
 async function handleXp(bot: Kirino, msg: Message | PartialMessage, cooldowns: Collection<string, Collection<string, number>>) {
-    if (msg.guild && msg.member && msg.author) {
+    const msgChannel = msg.channel
+    if (msg.guild && msg.member && msg.author && msgChannel.isSendable()) {
         const xpMetadataRequest = bot.db.prepare("SELECT is_enabled, level_up_message FROM xp_guilds WHERE guild_id = ?")
         const xpMetadata = xpMetadataRequest.get(msg.guild.id) as XpGuild | null
 
@@ -147,7 +149,7 @@ async function handleXp(bot: Kirino, msg: Message | PartialMessage, cooldowns: C
                     }
                     catch {
                         resetLevelUpChannel(bot.db, msg.guild.id)
-                        channel = msg.channel
+                        channel = msgChannel
                     }
 
                     await channel.send(levelUpMsg)
@@ -166,7 +168,7 @@ async function handleXp(bot: Kirino, msg: Message | PartialMessage, cooldowns: C
                             if (role !== undefined) {
                                 if ([...msg.member.roles.cache.values()].includes(role)) {
                                     channel.send(`${t("messageCreate:you_already_have_the_role")} ${role.name}, ${t("messageCreate:so_i_did_not_gave_it_to_you")}`).catch(() => {
-                                        msg.channel.send(`${t("messageCreate:you_already_have_the_role")} ${role.name}, ${t("messageCreate:so_i_did_not_gave_it_to_you")}`)
+                                        msgChannel.send(`${t("messageCreate:you_already_have_the_role")} ${role.name}, ${t("messageCreate:so_i_did_not_gave_it_to_you")}`)
                                     })
                                 }
                                 else {
@@ -174,12 +176,12 @@ async function handleXp(bot: Kirino, msg: Message | PartialMessage, cooldowns: C
                                         await msg.member.roles.add(role)
 
                                         channel.send(`${t("messageCreate:i_gave_you_the_role")} ${role.name}.`).catch(() => {
-                                            msg.channel.send(`${t("messageCreate:i_gave_you_the_role")} ${role.name}.`)
+                                            msgChannel.send(`${t("messageCreate:i_gave_you_the_role")} ${role.name}.`)
                                         })
                                     }
                                     catch {
                                         channel.send(`${t("messageCreate:i_should_have_given_you")} ${role.name}, ${t("messageCreate:could_not_add_you_role")}`).catch(() => {
-                                            msg.channel.send(`${t("messageCreate:i_should_have_given_you")} ${role.name}, ${t("messageCreate:could_not_add_you_role")}`)
+                                            msgChannel.send(`${t("messageCreate:i_should_have_given_you")} ${role.name}, ${t("messageCreate:could_not_add_you_role")}`)
                                         })
                                     }
                                 }

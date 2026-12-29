@@ -1,7 +1,6 @@
 import { SlashCommandBuilder, roleMention, ChatInputCommandInteraction, EmbedBuilder, time } from "discord.js"
-// @ts-ignore
-import ColorThief from "colorthief"
 import { KirinoCommand, Kirino } from "../../lib/misc/types"
+import getDominantColor from "../../lib/misc/get_dominant_color"
 import { t } from "../../lib/misc/i18n"
 
 export const command: KirinoCommand = {
@@ -33,7 +32,7 @@ export const command: KirinoCommand = {
         const nickname: string = member.nickname ?? t("nothing")
 
         const premiumSinceDate = member.premiumSince
-        let premiumSince = ""
+        let premiumSince: string
         if (premiumSinceDate) {
             const premiumSinceMonth = String(premiumSinceDate.getMonth() + 1).padStart(2, "0")
             const premiumSinceDay = String(premiumSinceDate.getDate()).padStart(2, "0")
@@ -47,7 +46,7 @@ export const command: KirinoCommand = {
             premiumSince = t("no_capitalized")
         }
 
-        const color = await ColorThief.getColor(member.user.displayAvatarURL({ extension: "png" }))
+        const color = await getDominantColor(member.user.displayAvatarURL({ extension: "png" }))
 
         const informations = new EmbedBuilder()
             .setAuthor({ name: member.user.displayName, iconURL: member.user.displayAvatarURL() })

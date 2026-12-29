@@ -17,29 +17,30 @@ export const command: KirinoCommand = {
         .setDMPermission(false),
 
     async execute(bot: Kirino, interaction: ChatInputCommandInteraction) {
+        if (!interaction.guild) return
         const member = interaction.member as GuildMember | null
         if (!member) return
         const subcommand = interaction.options.getSubcommand()
 
         if (subcommand === "reset") {
-            if (interaction.guild && !resetJoin(bot.db, interaction.guild.id)) return interaction.reply({ content: error(t("already_no_join_message")), ephemeral: true })
+            if (!resetJoin(bot.db, interaction.guild.id)) return interaction.reply({ content: error(t("already_no_join_message")), ephemeral: true })
 
             interaction.reply(success(t("join_message_reset")))
         }
 
         else if (subcommand === "test") {
-            const joinRow = bot.db.prepare("SELECT joins_channel_id, join_message FROM joins_leaves WHERE guild_id = ?").get(interaction.guild?.id) as JoinLeave
+            const joinRow = bot.db.prepare("SELECT joins_channel_id, join_message FROM joins_leaves WHERE guild_id = ?").get(interaction.guild.id) as JoinLeave
 
             if (joinRow) {
                 const { joins_channel_id, join_message } = joinRow
                 try {
                     if (!joins_channel_id || !join_message) throw new Error()
 
-                    await interaction.guild?.channels.fetch(joins_channel_id) // assert that the channel where the join message should be sent still exists
+                    await interaction.guild.channels.fetch(joins_channel_id) // assert that the channel where the join message should be sent still exists
                     interaction.reply(formatJoinLeaveMessage(join_message, member))
                 }
                 catch {
-                    if (interaction.guild) resetJoin(bot.db, interaction.guild.id)
+                    resetJoin(bot.db, interaction.guild.id)
                     interaction.reply(success(t("no_join_message_set")))
                 }
             }
@@ -54,7 +55,7 @@ export const command: KirinoCommand = {
 
             if (channel && channel.type !== ChannelType.GuildText) return interaction.reply({ content: error(t("not_a_text_channel")), ephemeral: true })
 
-            bot.db.prepare("INSERT INTO joins_leaves(guild_id, joins_channel_id, join_message) VALUES(?,?,?) ON CONFLICT(guild_id) DO UPDATE SET joins_channel_id=excluded.joins_channel_id, join_message=excluded.join_message").run(interaction.guild?.id, channel.id, message)
+            bot.db.prepare("INSERT INTO joins_leaves(guild_id, joins_channel_id, join_message) VALUES(?,?,?) ON CONFLICT(guild_id) DO UPDATE SET joins_channel_id=excluded.joins_channel_id, join_message=excluded.join_message").run(interaction.guild.id, channel.id, message)
 
             interaction.reply(success(`${t("join_message_set")} <#${channel.id}>.`))
         }

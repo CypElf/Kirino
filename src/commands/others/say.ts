@@ -13,7 +13,7 @@ export const command: KirinoCommand = {
 
     async execute(bot: Kirino, interaction: ChatInputCommandInteraction) {
         const text = interaction.options.getString("message") as string
-        await interaction.channel?.send(text)
+        if (interaction.channel?.isSendable()) await interaction.channel.send(text)
         interaction.reply({ content: success(t("say_success")), ephemeral: true })
     }
 }

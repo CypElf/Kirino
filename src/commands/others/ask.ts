@@ -15,6 +15,6 @@ export const command: KirinoCommand = {
         if (i18next.language === "fr") possibleAnswers.push(t("ptdr_t_ki"))
 
         const choice = Math.floor(Math.random() * (possibleAnswers.length))
-        interaction.reply(`${t("question")} : ${interaction.options.getString("question")}\n${t("answer")} : ${possibleAnswers[choice].toLowerCase()}`)
+        interaction.reply(`${t("question")} : ${interaction.options.getString("question")}\n${t("answer")} : ${possibleAnswers[choice]!.toLowerCase()}`)
     }
 }

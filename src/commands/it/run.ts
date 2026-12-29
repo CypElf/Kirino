@@ -1,7 +1,6 @@
 import { SlashCommandBuilder, ChatInputCommandInteraction, ModalBuilder, TextInputBuilder, TextInputStyle, ActionRowBuilder, ModalActionRowComponentBuilder, ModalSubmitInteraction, Locale } from "discord.js"
 import i18next from "i18next"
 import { deflateSync } from "zlib"
-import fetch from "node-fetch"
 import paste from "../../lib/misc/paste"
 import { KirinoCommand, Kirino } from "../../lib/misc/types"
 import { success, what } from "../../lib/misc/format"
@@ -109,8 +108,7 @@ export const command: KirinoCommand = {
             args
         }
 
-        const zip = (array1: string[], array2: (string | string[])[]) => array1.map((e, i) => [e, array2[i]])
-        const bytes = Buffer.concat(zip(Object.keys(strings), Object.values(strings)).map(toTioString).concat([Buffer.from("R", "utf-8")]))
+        const bytes = Buffer.concat(Object.entries(strings).map(toTioString).concat([Buffer.from("R", "utf-8")]))
         const request = deflateSync(bytes).subarray(2, -4)
 
         const res = await fetch(tioApi, {
@@ -119,8 +117,7 @@ export const command: KirinoCommand = {
             headers: { "Content-Type": "application/octet-stream" }
         })
 
-        const respBuff = await res.buffer()
-        const respText = respBuff.toString("utf8")
+        const respText = await res.text()
         const token = respText.slice(0, 16)
         const data = respText.replaceAll(token, "")
 
@@ -149,8 +146,7 @@ export const command: KirinoCommand = {
     }
 }
 
-function toTioString(couple: (string | string[])[]) {
-    const [name, obj] = couple
+function toTioString([name, obj]: [string, string | string[]]) {
     if (!obj.length) {
         return Buffer.from("", "utf-8")
     }

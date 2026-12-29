@@ -36,7 +36,7 @@ export const command: KirinoCommand = {
         catch {
             const match = emoji.match(/<:(.*?):[0-9]*>/gm)
             let customEmoji = ""
-            if (match) customEmoji = match.map(fullEmoji => fullEmoji.split(":")[2].split(">")[0])[0]
+            if (match) customEmoji = match.map(fullEmoji => fullEmoji.split(":")[2]!.split(">")[0]!)[0]!
 
             try {
                 await msg.react(customEmoji)

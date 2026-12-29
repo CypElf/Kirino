@@ -43,7 +43,8 @@ export const command: KirinoCommand = {
         .setDMPermission(false),
 
     async execute(bot: Kirino, interaction: ChatInputCommandInteraction) {
-        const isEnabled = (bot.db.prepare("SELECT is_enabled FROM xp_guilds WHERE guild_id = ?").get(interaction.guild?.id) as XpGuild | null)?.is_enabled
+        if (!interaction.guild) return
+        const isEnabled = (bot.db.prepare("SELECT is_enabled FROM xp_guilds WHERE guild_id = ?").get(interaction.guild.id) as XpGuild | null)?.is_enabled
         if (!isEnabled) return interaction.reply({ content: error(t("xp_disabled")), ephemeral: true })
 
         if (interaction.options.getSubcommand() === "set") {
@@ -51,13 +52,13 @@ export const command: KirinoCommand = {
             if (member && !member.permissions.has(PermissionFlagsBits.ManageGuild)) return interaction.reply({ content: denied(t("missing_permissions")), ephemeral: true })
 
             const scale = parseFloat(interaction.options.getString("factor") as string)
-            bot.db.prepare("INSERT INTO xp_guilds(guild_id, is_enabled, scale) VALUES(?,?,?) ON CONFLICT(guild_id) DO UPDATE SET scale=excluded.scale").run(interaction.guild?.id, 1, scale === 1 ? null : scale)
+            bot.db.prepare("INSERT INTO xp_guilds(guild_id, is_enabled, scale) VALUES(?,?,?) ON CONFLICT(guild_id) DO UPDATE SET scale=excluded.scale").run(interaction.guild.id, 1, scale === 1 ? null : scale)
 
             interaction.reply(success(`${t("scale_set")} \`${scale}\`.`))
         }
 
         else {
-            const scale = (bot.db.prepare("SELECT scale FROM xp_guilds WHERE guild_id = ?").get(interaction.guild?.id) as XpGuild | null)?.scale
+            const scale = (bot.db.prepare("SELECT scale FROM xp_guilds WHERE guild_id = ?").get(interaction.guild.id) as XpGuild | null)?.scale
             interaction.reply(success(`${t("current_scale_is")} \`${scale ? scale : 1}\`.`))
         }
     }

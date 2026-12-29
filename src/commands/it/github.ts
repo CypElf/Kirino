@@ -1,11 +1,28 @@
-import { SlashCommandBuilder, ChatInputCommandInteraction, EmbedBuilder, time } from "discord.js"
+import { SlashCommandBuilder, ChatInputCommandInteraction, ColorResolvable, EmbedBuilder, time } from "discord.js"
 import dayjs from "dayjs"
-// @ts-ignore: no types available for this package
-import ColorThief from "colorthief"
-import fetch from "node-fetch"
 import { KirinoCommand, Kirino } from "../../lib/misc/types"
+import getDominantColor from "../../lib/misc/get_dominant_color"
 import { what } from "../../lib/misc/format"
 import { t } from "../../lib/misc/i18n"
+
+type GitHubUserResponse = {
+    message?: string // only set when the request failed
+    login: string
+    id: number
+    avatar_url: string
+    html_url: string
+    name: string | null
+    blog: string | null
+    company: string | null
+    location: string | null
+    email: string | null
+    bio: string | null
+    public_repos: number
+    public_gists: number
+    followers: number
+    following: number
+    created_at: string
+}
 
 export const command: KirinoCommand = {
     builder: new SlashCommandBuilder()
@@ -16,16 +33,16 @@ export const command: KirinoCommand = {
     async execute(bot: Kirino, interaction: ChatInputCommandInteraction) {
         const username = interaction.options.getString("username")
         const apiCall = await fetch(`https://api.github.com/users/${username}`)
-        const data = await apiCall.json()
+        const data = await apiCall.json() as GitHubUserResponse
 
         if (!data.message) {
             const creation = time(dayjs(data.created_at).unix())
             const creationRelative = time(dayjs(data.created_at).unix(), "R")
 
-            let color
+            let color: ColorResolvable | null
 
             try {
-                color = await ColorThief.getColor(data.avatar_url) // can fail if GitHub is down, if the network has an issue BUT also if someone uses an animated gif as an avatar because the magic bytes are broken and ColorThief can't deal with that
+                color = await getDominantColor(data.avatar_url) // can fail if GitHub is down, if the network has an issue BUT also if someone uses an animated gif as an avatar that can't be decoded
             }
             catch {
                 color = "#222222"

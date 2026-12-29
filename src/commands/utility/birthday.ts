@@ -22,10 +22,11 @@ export const command: KirinoCommand = {
         .setDMPermission(false),
 
     async execute(bot: Kirino, interaction: ChatInputCommandInteraction) {
+        if (!interaction.guild) return
         const subcommandGroup = interaction.options.getSubcommandGroup()
         const subcommand = interaction.options.getSubcommand()
 
-        const serverMetadata = bot.db.prepare("SELECT * FROM birthdays_metadata WHERE guild_id = ?").get(interaction.guild?.id) as BirthdayMetadata | null
+        const serverMetadata = bot.db.prepare("SELECT * FROM birthdays_metadata WHERE guild_id = ?").get(interaction.guild.id) as BirthdayMetadata | null
         const canUserManageGuild = (interaction.member as GuildMember).permissions.has(PermissionsBitField.Flags.ManageGuild)
 
         if (subcommandGroup === "message") {
@@ -39,7 +40,7 @@ export const command: KirinoCommand = {
 
             if (subcommand === "set") {
                 const message = interaction.options.getString("message", true)
-                bot.db.prepare("UPDATE birthdays_metadata SET message = ? WHERE guild_id = ?").run(message, interaction.guild?.id)
+                bot.db.prepare("UPDATE birthdays_metadata SET message = ? WHERE guild_id = ?").run(message, interaction.guild.id)
                 return interaction.reply(success(t("message_set")))
             }
             else {
@@ -47,7 +48,7 @@ export const command: KirinoCommand = {
                     return interaction.reply({ content: error(t("already_no_message_set")), ephemeral: true })
                 }
 
-                bot.db.prepare("UPDATE birthdays_metadata SET message = NULL WHERE guild_id = ?").run(interaction.guild?.id)
+                bot.db.prepare("UPDATE birthdays_metadata SET message = NULL WHERE guild_id = ?").run(interaction.guild.id)
                 return interaction.reply(success(t("message_reset")))
             }
         }
@@ -67,7 +68,7 @@ export const command: KirinoCommand = {
                 const channel = interaction.options.getChannel("birthday_channel", true)
                 if (channel.type !== ChannelType.GuildText || !(channel as TextChannel).viewable) return interaction.reply({ content: error(t("bad_channel")), ephemeral: true })
 
-                updateStatusReq.run(interaction.guild?.id, 1, channel.id, 1, channel.id)
+                updateStatusReq.run(interaction.guild.id, 1, channel.id, 1, channel.id)
                 return interaction.reply(success(t("enabled")))
             }
             else {
@@ -77,10 +78,10 @@ export const command: KirinoCommand = {
 
                 if (!serverMetadata?.message) {
                     // if a message is not set, the row does not contain any useful information anymore, so we can delete it
-                    bot.db.prepare("DELETE FROM birthdays_metadata WHERE guild_id = ?").run(interaction.guild?.id)
+                    bot.db.prepare("DELETE FROM birthdays_metadata WHERE guild_id = ?").run(interaction.guild.id)
                 }
                 else {
-                    updateStatusReq.run(interaction.guild?.id, 0, null, 0, null)
+                    updateStatusReq.run(interaction.guild.id, 0, null, 0, null)
                 }
                 return interaction.reply(success(t("disabled")))
             }
@@ -101,7 +102,8 @@ export const command: KirinoCommand = {
                 bot.birthdaysJobs.delete(interaction.user.id)
             }
 
-            const job = scheduleBirthday(bot, interaction.user.id, parseInt(birthday.split("/")[0]), parseInt(birthday.split("/")[1]))
+            const [day, month] = birthday.split("/").map(n => parseInt(n)) as [number, number] // the format has been validated above
+            const job = scheduleBirthday(bot, interaction.user.id, day, month)
             bot.birthdaysJobs.set(interaction.user.id, job)
             return interaction.reply(success(t("birthday_set", { birthday })))
         }
@@ -125,7 +127,7 @@ export const command: KirinoCommand = {
 
             const registeredUsers = bot.db.prepare("SELECT * FROM birthdays").all() as Birthday[]
             const registeredUsersIDs = registeredUsers.map(u => u.user_id)
-            const members = await interaction.guild?.members.fetch()
+            const members = await interaction.guild.members.fetch()
 
             const serverRegistered: { member: GuildMember, birthday: string }[] = []
 
@@ -140,7 +142,7 @@ export const command: KirinoCommand = {
 
             for (const [i, month] of months.entries()) {
                 const monthNumber = (i + 1).toString().padStart(2, "0")
-                const monthUsers = serverRegistered.filter(u => u.birthday.split("/")[1] === monthNumber).sort((userA, userB) => parseInt(userA.birthday.split("/")[0]) - parseInt(userB.birthday.split("/")[0]))
+                const monthUsers = serverRegistered.filter(u => u.birthday.split("/")[1] === monthNumber).sort((userA, userB) => parseInt(userA.birthday.split("/")[0]!) - parseInt(userB.birthday.split("/")[0]!))
                 const formattedUsers = monthUsers.map(u => `**${u.member.user.tag}** - ${u.birthday}`).join("\n")
 
                 fields.push({ name: month, value: formattedUsers.length > 0 ? formattedUsers : t("no_birthdays"), inline: true })

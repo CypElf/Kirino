@@ -4,7 +4,7 @@ import path from "path"
 import fs from "fs"
 import { CommandFileObject } from "./lib/misc/types"
 
-dotenv.config()
+dotenv.config({ quiet: true })
 
 async function register() {
     const commands: RESTPostAPIChatInputApplicationCommandsJSONBody[] = []
