@@ -4,10 +4,10 @@ import path from "path"
 import fs from "fs"
 import i18next from "i18next"
 import Backend from "i18next-fs-backend"
-import { Kirino, CommandFileObject } from "./lib/misc/types"
+import { Kirino, type CommandFileObject } from "./lib/misc/types"
 import { startXpApi } from "./lib/api/api"
 
-dotenv.config()
+dotenv.config({ quiet: true })
 
 const bot = new Kirino({ intents: [
     GatewayIntentBits.Guilds,
@@ -25,6 +25,7 @@ async function main() {
         supportedLngs: ["en", "fr"],
         ns: ["common", "interactionCreate", "messageCreate"],
         defaultNS: "common",
+        returnEmptyString: true, // some translations are purposely empty
         preload: fs.readdirSync(path.join(__dirname, "..", "languages")),
         backend: {
             loadPath: path.join(__dirname, "..", "languages", "{{lng}}", "{{ns}}.yml"),

@@ -1,6 +1,6 @@
-import { SlashCommandBuilder, ChatInputCommandInteraction } from "discord.js"
+import { SlashCommandBuilder, type ChatInputCommandInteraction } from "discord.js"
 import i18next from "i18next"
-import { KirinoCommand, Kirino } from "../../lib/misc/types"
+import type { KirinoCommand, Kirino } from "../../lib/misc/types"
 import { t } from "../../lib/misc/i18n"
 
 export const command: KirinoCommand = {
@@ -15,6 +15,6 @@ export const command: KirinoCommand = {
         if (i18next.language === "fr") possibleAnswers.push(t("ptdr_t_ki"))
 
         const choice = Math.floor(Math.random() * (possibleAnswers.length))
-        interaction.reply(`${t("question")} : ${interaction.options.getString("question")}\n${t("answer")} : ${possibleAnswers[choice].toLowerCase()}`)
+        interaction.reply(`${t("question")} : ${interaction.options.getString("question")}\n${t("answer")} : ${possibleAnswers[choice]!.toLowerCase()}`)
     }
 }

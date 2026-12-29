@@ -1,11 +1,11 @@
-import { SlashCommandBuilder, ChatInputCommandInteraction, Message, AttachmentBuilder, MessageReaction, ReactionManager, TextBasedChannel, TextChannel, ChannelType, PermissionFlagsBits, GuildMember } from "discord.js"
-import { Database } from "bun:sqlite"
+import { SlashCommandBuilder, type ChatInputCommandInteraction, type Message, AttachmentBuilder, type MessageReaction, type ReactionManager, type SendableChannels, type TextChannel, ChannelType, PermissionFlagsBits, type GuildMember } from "discord.js"
+import type { Database } from "bun:sqlite"
 import i18next from "i18next"
 import dayjs from "dayjs"
 import utc from "dayjs/plugin/utc"
-import { KirinoCommand, Kirino } from "../../lib/misc/types"
+import type { KirinoCommand, Kirino } from "../../lib/misc/types"
 import { denied, error, success, what } from "../../lib/misc/format"
-import { Call } from "../../lib/misc/database"
+import type { Call } from "../../lib/misc/database"
 import splitMessage from "../../lib/misc/split_message"
 import { t } from "../../lib/misc/i18n"
 
@@ -64,7 +64,7 @@ export const command: KirinoCommand = {
                     const channel = interaction.options.getChannel("channel")
                     if (channel && channel.type !== ChannelType.GuildText) return interaction.reply({ content: error(t("not_a_text_channel")), ephemeral: true })
 
-                    presenceRequest.run(interaction.guild.id, channel?.id, 0, asfile)
+                    presenceRequest.run(interaction.guild.id, channel?.id ?? null, 0, asfile)
                     interaction.reply(success(`${t("presence_channel_set")} <#${channel?.id}>.`))
                 }
                 else if (subcommand === "reset") {
@@ -90,7 +90,8 @@ export const command: KirinoCommand = {
 
             if (lock >= 3) return interaction.reply({ content: error(t("records_still_going_on")), ephemeral: true })
 
-            let channel: TextBasedChannel | null
+            let channel: SendableChannels | null | undefined
+            const callChannel = interaction.channel?.isSendable() ? interaction.channel : null
             const channels = [...(await interaction.guild.channels.fetch()).values()].filter(ch => ch?.id === row.channel_id) as TextChannel[]
 
             if (channels.length > 0 || row.dm || current) {
@@ -100,7 +101,7 @@ export const command: KirinoCommand = {
                     channel = interaction.user.dmChannel
                     if (!channel) channel = await interaction.user.createDM()
                 }
-                else if (current) channel = interaction.channel
+                else if (current) channel = callChannel
                 else channel = channels[0]
 
                 if (!channel) return
@@ -172,12 +173,12 @@ export const command: KirinoCommand = {
                                 bot.db.prepare("UPDATE calls SET channel_id = ? WHERE guild_id = ?").run(null, interaction.guild.id) // if the channel has been deleted during the call, it cannot be valid anymore in the future
                                 deleteRowIfEmpty(bot.db, interaction.guild.id)
                             }
-                            interaction.channel?.send(`${errorMsg}\n${t("so_i_will_send_it_here")}`)
+                            callChannel?.send(`${errorMsg}\n${t("so_i_will_send_it_here")}`)
 
                             if (row.asfile) {
-                                await interaction.channel?.send({ files: [new AttachmentBuilder(Buffer.from(chunk, "utf-8"), { name: "record.txt" })] })
+                                await callChannel?.send({ files: [new AttachmentBuilder(Buffer.from(chunk, "utf-8"), { name: "record.txt" })] })
                             }
-                            else await interaction.channel?.send(chunk)
+                            else await callChannel?.send(chunk)
                         }
                     }
                 }

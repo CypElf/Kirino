@@ -1,6 +1,5 @@
-import { SlashCommandBuilder, ChatInputCommandInteraction, EmbedBuilder } from "discord.js"
-import fetch from "node-fetch"
-import { KirinoCommand, Kirino } from "../../lib/misc/types"
+import { SlashCommandBuilder, type ChatInputCommandInteraction, EmbedBuilder } from "discord.js"
+import type { KirinoCommand, Kirino } from "../../lib/misc/types"
 import { t } from "../../lib/misc/i18n"
 
 type StackOverflowResponse = {

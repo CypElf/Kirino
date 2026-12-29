@@ -1,4 +1,4 @@
-import { Kirino } from "./types"
+import type { Kirino } from "./types"
 
 export default function getOwnerAvatar(bot: Kirino) {
     const ownerId = process.env.OWNER_ID

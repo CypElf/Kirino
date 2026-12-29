@@ -1,5 +1,5 @@
-import { SlashCommandBuilder, ChatInputCommandInteraction } from "discord.js"
-import { KirinoCommand, Kirino } from "../../lib/misc/types"
+import { SlashCommandBuilder, type ChatInputCommandInteraction } from "discord.js"
+import type { KirinoCommand, Kirino } from "../../lib/misc/types"
 import { t } from "../../lib/misc/i18n"
 
 export const command: KirinoCommand = {
@@ -21,7 +21,7 @@ export const command: KirinoCommand = {
 
         if (!emoji) return interaction.reply({ content: t("specify_custom_emojis"), ephemeral: true })
 
-        const emojiId = emoji.toString().split(":")[2].split(">").slice(0, -1).join(">")
+        const emojiId = emoji.toString().split(":")[2]!.split(">").slice(0, -1).join(">")
 
         interaction.reply(`https://cdn.discordapp.com/emojis/${emojiId}.${extension}`)
     }

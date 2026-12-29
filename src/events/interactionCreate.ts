@@ -1,6 +1,6 @@
 import { Events, Locale } from "discord.js"
 import i18next from "i18next"
-import { Kirino } from "../lib/misc/types"
+import type { Kirino } from "../lib/misc/types"
 import { what } from "../lib/misc/format"
 import { t } from "../lib/misc/i18n"
 

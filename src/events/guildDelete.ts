@@ -1,5 +1,5 @@
 import { Events } from "discord.js"
-import { Kirino } from "../lib/misc/types"
+import type { Kirino } from "../lib/misc/types"
 import updateActivity from "../lib/misc/update_activity"
 
 export function eventHandler(bot: Kirino) {

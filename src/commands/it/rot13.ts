@@ -1,5 +1,5 @@
-import { SlashCommandBuilder, ChatInputCommandInteraction, EmbedBuilder } from "discord.js"
-import { KirinoCommand, Kirino } from "../../lib/misc/types"
+import { SlashCommandBuilder, type ChatInputCommandInteraction, EmbedBuilder } from "discord.js"
+import type { KirinoCommand, Kirino } from "../../lib/misc/types"
 import { t } from "../../lib/misc/i18n"
 
 export const command: KirinoCommand = {
@@ -37,7 +37,7 @@ function ROT13(str: string, shift: number) {
 
     return str
         .split("")
-        .map((s) => lowercase.includes(s) ? lowercase[(lowercase.indexOf(s) + shift) % 26] : s)
-        .map((s) => uppercase.includes(s) ? uppercase[(uppercase.indexOf(s) + shift) % 26] : s)
+        .map((s) => lowercase.includes(s) ? lowercase[(lowercase.indexOf(s) + shift) % 26]! : s)
+        .map((s) => uppercase.includes(s) ? uppercase[(uppercase.indexOf(s) + shift) % 26]! : s)
         .join("")
 }

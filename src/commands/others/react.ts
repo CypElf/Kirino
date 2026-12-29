@@ -1,5 +1,5 @@
-import { SlashCommandBuilder, ChatInputCommandInteraction, Message, PermissionFlagsBits } from "discord.js"
-import { KirinoCommand, Kirino } from "../../lib/misc/types"
+import { SlashCommandBuilder, type ChatInputCommandInteraction, type Message, PermissionFlagsBits } from "discord.js"
+import type { KirinoCommand, Kirino } from "../../lib/misc/types"
 import { error, success } from "../../lib/misc/format"
 import { t } from "../../lib/misc/i18n"
 
@@ -36,7 +36,7 @@ export const command: KirinoCommand = {
         catch {
             const match = emoji.match(/<:(.*?):[0-9]*>/gm)
             let customEmoji = ""
-            if (match) customEmoji = match.map(fullEmoji => fullEmoji.split(":")[2].split(">")[0])[0]
+            if (match) customEmoji = match.map(fullEmoji => fullEmoji.split(":")[2]!.split(">")[0]!)[0]!
 
             try {
                 await msg.react(customEmoji)

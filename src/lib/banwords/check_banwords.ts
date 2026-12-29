@@ -1,6 +1,6 @@
-import { Message, PartialMessage } from "discord.js"
-import { Kirino } from "../misc/types"
-import { Banword } from "../misc/database"
+import type { Message, PartialMessage } from "discord.js"
+import type { Kirino } from "../misc/types"
+import type { Banword } from "../misc/database"
 
 export default function checkBanwords(bot: Kirino, msg: Message | PartialMessage) {
     if (msg.guild) {

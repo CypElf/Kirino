@@ -1,96 +1,94 @@
-import { defineConfig } from "eslint/config";
-import typescriptEslint from "@typescript-eslint/eslint-plugin";
-import globals from "globals";
-import tsParser from "@typescript-eslint/parser";
-import path from "node:path";
-import { fileURLToPath } from "node:url";
-import js from "@eslint/js";
-import { FlatCompat } from "@eslint/eslintrc";
-
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = path.dirname(__filename);
-const compat = new FlatCompat({
-    baseDirectory: __dirname,
-    recommendedConfig: js.configs.recommended,
-    allConfig: js.configs.all
-});
+import { defineConfig } from "eslint/config"
+import js from "@eslint/js"
+import stylistic from "@stylistic/eslint-plugin"
+import globals from "globals"
+import tseslint from "typescript-eslint"
 
 export default defineConfig([{
-    extends: compat.extends("eslint:recommended", "plugin:@typescript-eslint/recommended"),
+    files: ["**/*.ts"],
+
+    extends: [js.configs.recommended, tseslint.configs.recommended],
 
     plugins: {
-        "@typescript-eslint": typescriptEslint,
+        "@stylistic": stylistic
     },
 
     languageOptions: {
         globals: {
-            ...globals.node,
+            ...globals.node
         },
 
-        parser: tsParser,
         ecmaVersion: "latest",
-        sourceType: "module",
+        sourceType: "module"
     },
 
     rules: {
         "@typescript-eslint/ban-ts-comment": "off",
-        indent: ["error", 4],
 
-        "max-nested-callbacks": ["error", {
-            max: 4,
+        "@typescript-eslint/consistent-type-imports": ["error", {
+            fixStyle: "inline-type-imports"
         }],
 
-        "max-statements-per-line": ["error", {
-            max: 1,
-        }],
+        "@typescript-eslint/no-import-type-side-effects": "error",
 
-        quotes: ["error", "double"],
-        semi: ["error", "never"],
-        "comma-dangle": "error",
-        "comma-spacing": "error",
-        "comma-style": "error",
         "no-undef": "off",
 
-        "brace-style": ["error", "stroustrup", {
-            allowSingleLine: true,
+        curly: ["error", "multi-line"],
+
+        "max-nested-callbacks": ["error", {
+            max: 4
         }],
 
-        yoda: "error",
-        "no-var": "error",
-        "no-trailing-spaces": "error",
+        "no-empty-function": "error",
+        "no-lonely-if": "error",
 
         "no-shadow": ["error", {
-            allow: ["err", "resolve", "reject", "option"],
+            allow: ["err", "resolve", "reject", "option"]
         }],
 
-        "no-lonely-if": "error",
-        "object-curly-spacing": ["error", "always"],
-        "no-multi-spaces": "error",
+        "no-var": "error",
         "prefer-const": "error",
-        curly: ["error", "multi-line"],
-        "dot-location": ["error", "property"],
-        "no-empty-function": "error",
-        "no-floating-decimal": "error",
+        yoda: "error",
 
-        "no-multiple-empty-lines": ["error", {
+        "@stylistic/brace-style": ["error", "stroustrup", {
+            allowSingleLine: true
+        }],
+
+        "@stylistic/comma-dangle": "error",
+        "@stylistic/comma-spacing": "error",
+        "@stylistic/comma-style": "error",
+        "@stylistic/dot-location": ["error", "property"],
+        "@stylistic/indent": ["error", 4],
+        "@stylistic/keyword-spacing": "error",
+
+        "@stylistic/max-statements-per-line": ["error", {
+            max: 1
+        }],
+
+        "@stylistic/no-floating-decimal": "error",
+        "@stylistic/no-multi-spaces": "error",
+
+        "@stylistic/no-multiple-empty-lines": ["error", {
             max: 2,
             maxEOF: 0,
-            maxBOF: 0,
+            maxBOF: 0
         }],
 
-        "space-before-blocks": "error",
-        "keyword-spacing": "error",
+        "@stylistic/no-trailing-spaces": "error",
+        "@stylistic/object-curly-spacing": ["error", "always"],
+        "@stylistic/quotes": ["error", "double"],
+        "@stylistic/semi": ["error", "never"],
+        "@stylistic/space-before-blocks": "error",
 
-        "space-before-function-paren": ["error", {
+        "@stylistic/space-before-function-paren": ["error", {
             anonymous: "never",
             named: "never",
-            asyncArrow: "always",
+            asyncArrow: "always"
         }],
 
-        "space-in-parens": "error",
-        "space-infix-ops": "error",
-        "space-unary-ops": "error",
-        "spaced-comment": "error",
-        "node/no-deprecated-api": "off",
-    },
-}]);
+        "@stylistic/space-in-parens": "error",
+        "@stylistic/space-infix-ops": "error",
+        "@stylistic/space-unary-ops": "error",
+        "@stylistic/spaced-comment": "error"
+    }
+}])

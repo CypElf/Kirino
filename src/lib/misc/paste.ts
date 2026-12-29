@@ -1,5 +1,3 @@
-import fetch from "node-fetch"
-
 export default async function paste(content: string) {
     const params = new URLSearchParams()
     params.set("code", content)

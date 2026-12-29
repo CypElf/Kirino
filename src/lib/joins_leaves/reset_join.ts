@@ -1,5 +1,5 @@
-import { Database } from "bun:sqlite"
-import { JoinLeave } from "../misc/database"
+import type { Database } from "bun:sqlite"
+import type { JoinLeave } from "../misc/database"
 
 // return false when there was already nothing set, otherwise return true
 export default function resetJoin(db: Database, guild_id: string) {

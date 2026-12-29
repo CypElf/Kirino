@@ -1,8 +1,8 @@
 import { StatusCodes } from "http-status-codes"
 import http from "http"
 import url from "url"
-import { Kirino } from "../misc/types"
-import { XpProfile } from "../misc/database"
+import type { Kirino } from "../misc/types"
+import type { XpProfile } from "../misc/database"
 
 type ApiQuery = {
     id?: string,
@@ -155,5 +155,5 @@ export function startXpApi(bot: Kirino) {
             }
             res.end()
         }
-    }).listen(62150, "127.0.0.1")
+    }).listen(62150, process.env.API_HOST ?? "127.0.0.1")
 }

@@ -1,6 +1,6 @@
-import { Guild } from "discord.js"
-import { Database } from "bun:sqlite"
-import { Role } from "../misc/database"
+import type { Guild } from "discord.js"
+import type { Database } from "bun:sqlite"
+import type { Role } from "../misc/database"
 
 export default async function removeDeletedRolesRewards(db: Database, guild: Guild) {
     const roleRequest = db.prepare("SELECT * FROM xp_roles WHERE guild_id = ?")

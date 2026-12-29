@@ -1,10 +1,10 @@
-import { REST, RESTPostAPIChatInputApplicationCommandsJSONBody, Routes } from "discord.js"
+import { REST, type RESTPostAPIChatInputApplicationCommandsJSONBody, Routes } from "discord.js"
 import dotenv from "dotenv"
 import path from "path"
 import fs from "fs"
-import { CommandFileObject } from "./lib/misc/types"
+import type { CommandFileObject } from "./lib/misc/types"
 
-dotenv.config()
+dotenv.config({ quiet: true })
 
 async function register() {
     const commands: RESTPostAPIChatInputApplicationCommandsJSONBody[] = []
@@ -43,6 +43,7 @@ async function register() {
     }
     catch (err) {
         console.error(err)
+        process.exitCode = 1 // lets the deploy script know that it failed
     }
 }
 

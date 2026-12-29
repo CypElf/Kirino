@@ -1,12 +1,21 @@
-import { SlashCommandBuilder, ChatInputCommandInteraction, AttachmentBuilder, PermissionFlagsBits, ActionRowBuilder, GuildMember, Message, ButtonInteraction, ButtonBuilder, ButtonStyle, ComponentType, ChannelType } from "discord.js"
+import { SlashCommandBuilder, type ChatInputCommandInteraction, AttachmentBuilder, PermissionFlagsBits, ActionRowBuilder, type GuildMember, type Message, type ButtonInteraction, ButtonBuilder, ButtonStyle, ComponentType, ChannelType } from "discord.js"
 import Canvas from "canvas"
-import fetch from "node-fetch"
-import { CanvasRenderingContext2D } from "canvas"
-import { KirinoCommand, Kirino } from "../../lib/misc/types"
+import type { CanvasRenderingContext2D } from "canvas"
+import type { KirinoCommand, Kirino } from "../../lib/misc/types"
 import { denied, error, success, what } from "../../lib/misc/format"
-import { XpGuild, XpProfile } from "../../lib/misc/database"
-import { Database } from "bun:sqlite"
+import type { XpGuild, XpProfile } from "../../lib/misc/database"
+import type { Database } from "bun:sqlite"
 import { t } from "../../lib/misc/i18n"
+
+type Mee6LeaderboardResponse = {
+    players: {
+        id: string
+        guild_id: string
+        xp: number
+        level: number
+        detailed_xp: [number, number, number]
+    }[]
+}
 
 export const command: KirinoCommand = {
     builder: new SlashCommandBuilder()
@@ -36,9 +45,10 @@ export const command: KirinoCommand = {
 
     async execute(bot: Kirino, interaction: ChatInputCommandInteraction) {
         if (!interaction.guild) return
+        const guildId = interaction.guild.id
         const member = interaction.member as GuildMember | null
 
-        const isEnabled = (bot.db.prepare("SELECT is_enabled FROM xp_guilds WHERE guild_id = ?").get(interaction.guild?.id) as XpGuild | null)?.is_enabled
+        const isEnabled = (bot.db.prepare("SELECT is_enabled FROM xp_guilds WHERE guild_id = ?").get(interaction.guild.id) as XpGuild | null)?.is_enabled
         const subcommand = interaction.options.getSubcommand()
         const subcommandGroup = interaction.options.getSubcommandGroup(false)
 
@@ -89,7 +99,7 @@ export const command: KirinoCommand = {
 
                     collector.on("collect", i => {
                         if (i.customId === "confirmed") {
-                            const profiles = bot.db.prepare("SELECT * FROM xp_profiles WHERE guild_id = ?").all(interaction.guild?.id) as XpProfile[]
+                            const profiles = bot.db.prepare("SELECT * FROM xp_profiles WHERE guild_id = ?").all(guildId) as XpProfile[]
 
                             for (const profile of profiles) {
                                 bot.db.prepare("INSERT INTO xp_profiles(guild_id, user_id, xp, total_xp, level) VALUES(?,?,?,?,?) ON CONFLICT(guild_id, user_id) DO UPDATE SET xp=excluded.xp, total_xp=excluded.total_xp, level=excluded.level").run(profile.guild_id, profile.user_id, 0, 0, 0)
@@ -120,7 +130,7 @@ export const command: KirinoCommand = {
 
                     collector.on("collect", i => {
                         if (i.customId === "confirmed") {
-                            bot.db.prepare("INSERT INTO xp_profiles(guild_id, user_id, xp, total_xp, level) VALUES(?,?,?,?,?) ON CONFLICT(guild_id, user_id) DO UPDATE SET xp = excluded.xp, total_xp = excluded.total_xp, level = excluded.level").run(interaction.guild?.id, user.id, 0, 0, 0)
+                            bot.db.prepare("INSERT INTO xp_profiles(guild_id, user_id, xp, total_xp, level) VALUES(?,?,?,?,?) ON CONFLICT(guild_id, user_id) DO UPDATE SET xp = excluded.xp, total_xp = excluded.total_xp, level = excluded.level").run(guildId, user.id, 0, 0, 0)
 
                             if (user.id === interaction.user.id) interaction.editReply({ content: success(t("your_xp_successfully_reset")), components: [] })
                             else interaction.editReply({ content: success(`${t("xp_reset_of")}${user.username}${t("successfully_reset")}`), components: [] })
@@ -185,13 +195,13 @@ export const command: KirinoCommand = {
                 if (i.customId === "confirmed") {
                     await interaction.editReply({ content: t("starting_import"), components: [] })
 
-                    const players = []
-                    let pagePlayers = []
+                    const players: Mee6LeaderboardResponse["players"] = []
+                    let pagePlayers: Mee6LeaderboardResponse["players"]
 
                     let index = 0
                     do {
                         const res = await fetch(`https://mee6.xyz/api/plugins/levels/leaderboard/${interaction.guild.id}?limit=1000&page=${index}`)
-                        const data = await res.json()
+                        const data = await res.json() as Mee6LeaderboardResponse
 
                         if (!res.ok) return interaction.editReply(t("guild_not_found_on_mee6_api"))
 
@@ -207,14 +217,9 @@ export const command: KirinoCommand = {
                     bot.db.prepare("DELETE FROM xp_profiles WHERE guild_id = ?").run(interaction.guild.id)
 
                     for (const player of players) {
-                        let color = null
-                        let background = null
-
-                        const filtered = oldPlayersRow.filter(row => row.user_id === player.id)
-                        if (filtered.length > 0) {
-                            color = filtered[0].color
-                            background = filtered[0].background
-                        }
+                        const oldPlayer = oldPlayersRow.find(row => row.user_id === player.id)
+                        const color = oldPlayer?.color ?? null
+                        const background = oldPlayer?.background ?? null
 
                         bot.db.prepare("INSERT INTO xp_profiles VALUES(?,?,?,?,?,?,?)").run(player.guild_id, player.id, player.detailed_xp[0], player.xp, player.level, color, background)
                     }
@@ -496,5 +501,5 @@ function updateBackground(db: Database, backgroundLink: string | undefined, user
         }
     }
 
-    db.prepare("INSERT INTO xp_profiles(guild_id, user_id, xp, total_xp, level, background) VALUES(?,?,?,?,?,?) ON CONFLICT(guild_id, user_id) DO UPDATE SET background=excluded.background").run(guild_id, user_id, userRow.xp, userRow.total_xp, userRow.level, backgroundLink)
+    db.prepare("INSERT INTO xp_profiles(guild_id, user_id, xp, total_xp, level, background) VALUES(?,?,?,?,?,?) ON CONFLICT(guild_id, user_id) DO UPDATE SET background=excluded.background").run(guild_id, user_id, userRow.xp, userRow.total_xp, userRow.level, backgroundLink ?? null)
 }

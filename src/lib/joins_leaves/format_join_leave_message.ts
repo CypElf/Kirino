@@ -1,4 +1,4 @@
-import { GuildMember, PartialGuildMember } from "discord.js"
+import type { GuildMember, PartialGuildMember } from "discord.js"
 
 export default function formatJoinLeaveMessage(message: string, member: GuildMember | PartialGuildMember) {
     return message

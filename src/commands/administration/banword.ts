@@ -1,7 +1,7 @@
-import { SlashCommandBuilder, ChatInputCommandInteraction, PermissionFlagsBits } from "discord.js"
-import { Kirino, KirinoCommand } from "../../lib/misc/types"
+import { SlashCommandBuilder, type ChatInputCommandInteraction, PermissionFlagsBits } from "discord.js"
+import type { Kirino, KirinoCommand } from "../../lib/misc/types"
 import { success, error } from "../../lib/misc/format"
-import { Banword } from "../../lib/misc/database"
+import type { Banword } from "../../lib/misc/database"
 import { t } from "../../lib/misc/i18n"
 
 export const command: KirinoCommand = {
@@ -15,9 +15,10 @@ export const command: KirinoCommand = {
         .setDMPermission(false),
 
     async execute(bot: Kirino, interaction: ChatInputCommandInteraction) {
+        if (!interaction.guild) return
         const parseEmoji = (mot: string) => {
             if (mot.match(/<:(.*?):[0-9]*>/gm)) { // modification de la représentation des émojis
-                return ":" + mot.split(":")[1].split(":")[0] + ":"
+                return ":" + mot.split(":")[1]!.split(":")[0]! + ":"
             }
             else return mot
         }
@@ -27,7 +28,7 @@ export const command: KirinoCommand = {
         if (subcommand === "add") {
             const word = parseEmoji(interaction.options.getString("word") as string)
 
-            const bannedWords = bot.db.prepare("SELECT * FROM banwords WHERE guild_id = ?").all(interaction.guild?.id)
+            const bannedWords = bot.db.prepare("SELECT * FROM banwords WHERE guild_id = ?").all(interaction.guild.id)
             const banwordsCount = bannedWords.length > 0 ? bannedWords.length : 0
 
             if (banwordsCount + 1 > 40) {
@@ -36,13 +37,13 @@ export const command: KirinoCommand = {
 
             if (word.length > 25) return interaction.reply({ content: error(t("word_beyond_25_chars")), ephemeral: true })
 
-            bot.db.prepare("INSERT INTO banwords(guild_id, word) VALUES(?,?)").run(interaction.guild?.id, word)
+            bot.db.prepare("INSERT INTO banwords(guild_id, word) VALUES(?,?)").run(interaction.guild.id, word)
 
             interaction.reply(success(t("word_added_to_banwords", { word })))
         }
 
         else if (subcommand === "list") {
-            const wordsList = bot.db.prepare("SELECT * FROM banwords WHERE guild_id = ?").all(interaction.guild?.id) as Banword[]
+            const wordsList = bot.db.prepare("SELECT * FROM banwords WHERE guild_id = ?").all(interaction.guild.id) as Banword[]
 
             interaction.reply(success(wordsList.length > 0 ? `${t("here_is_banword_list")} :\n\`${wordsList.map(row => row.word).join("`, `")}\`` : t("no_banwords_for_now")))
         }
@@ -50,9 +51,9 @@ export const command: KirinoCommand = {
         else if (subcommand === "remove") {
             const word = parseEmoji(interaction.options.getString("word") as string)
 
-            const banwords = bot.db.prepare("SELECT * FROM banwords WHERE guild_id = ?").all(interaction.guild?.id) as Banword[]
+            const banwords = bot.db.prepare("SELECT * FROM banwords WHERE guild_id = ?").all(interaction.guild.id) as Banword[]
             if (banwords.map(row => row.word).includes(word)) {
-                bot.db.prepare("DELETE FROM banwords WHERE guild_id = ? AND word = ?").run(interaction.guild?.id, word)
+                bot.db.prepare("DELETE FROM banwords WHERE guild_id = ? AND word = ?").run(interaction.guild.id, word)
                 interaction.reply(success(t("word_removed_from_banword", { word })))
             }
             else {

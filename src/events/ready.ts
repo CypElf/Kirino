@@ -1,5 +1,5 @@
-import { Kirino } from "../lib/misc/types"
-import { type Birthday } from "../lib/misc/database"
+import type { Kirino } from "../lib/misc/types"
+import type { Birthday } from "../lib/misc/database"
 import updateActivity from "../lib/misc/update_activity"
 import { scheduleBirthday } from "../lib/birthday/schedule"
 

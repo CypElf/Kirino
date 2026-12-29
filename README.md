@@ -60,6 +60,17 @@ $ bun start
 
 Once you see the message `Connection to Discord established` in the output, the bot is online and ready to be used.
 
+### With Docker
+
+You can also run the bot with Docker instead of installing bun. You only need the `compose.yaml` file and your `.env` file, in the same folder.
+
+```
+$ docker compose run --rm kirino bun registerProd
+$ docker compose up -d
+```
+
+The database is stored in the `kirino_data` volume.
+
 ## Getting help
 
 If you have questions or need help with something, you can [join the support server](https://discord.gg/7AnsDRE8hG) and ask in the `#help-support` channel. \
