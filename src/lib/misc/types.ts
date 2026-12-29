@@ -1,6 +1,6 @@
-import { ChatInputCommandInteraction, Client, ClientOptions, Collection, RESTPostAPIChatInputApplicationCommandsJSONBody } from "discord.js"
+import { type ChatInputCommandInteraction, Client, type ClientOptions, Collection, type RESTPostAPIChatInputApplicationCommandsJSONBody } from "discord.js"
 import fs from "fs"
-import { Job } from "node-schedule"
+import type { Job } from "node-schedule"
 import { Database } from "bun:sqlite"
 
 export interface KirinoCommandBuilder {

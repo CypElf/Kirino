@@ -4,7 +4,7 @@ import path from "path"
 import fs from "fs"
 import i18next from "i18next"
 import Backend from "i18next-fs-backend"
-import { Kirino, CommandFileObject } from "./lib/misc/types"
+import { Kirino, type CommandFileObject } from "./lib/misc/types"
 import { startXpApi } from "./lib/api/api"
 
 dotenv.config({ quiet: true })

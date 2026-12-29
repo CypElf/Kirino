@@ -1,11 +1,11 @@
-import { SlashCommandBuilder, roleMention, ChatInputCommandInteraction, EmbedBuilder, PermissionFlagsBits } from "discord.js"
+import { SlashCommandBuilder, roleMention, type ChatInputCommandInteraction, EmbedBuilder, PermissionFlagsBits } from "discord.js"
 import removeDeletedRolesRewards from "../../lib/rolerewards/remove_deleted_roles_rewards"
-import { KirinoCommand, Kirino } from "../../lib/misc/types"
+import type { KirinoCommand, Kirino } from "../../lib/misc/types"
 import { denied, error, success } from "../../lib/misc/format"
-import { XpGuild, XpProfile, XpRole } from "../../lib/misc/database"
-import { HexColorString } from "discord.js"
-import { GuildMember } from "discord.js"
-import { Role } from "discord.js"
+import type { XpGuild, XpProfile, XpRole } from "../../lib/misc/database"
+import type { HexColorString } from "discord.js"
+import type { GuildMember } from "discord.js"
+import type { Role } from "discord.js"
 import { t } from "../../lib/misc/i18n"
 
 export const command: KirinoCommand = {

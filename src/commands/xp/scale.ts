@@ -1,7 +1,7 @@
-import { SlashCommandBuilder, ChatInputCommandInteraction, PermissionFlagsBits, GuildMember } from "discord.js"
-import { KirinoCommand, Kirino } from "../../lib/misc/types"
+import { SlashCommandBuilder, type ChatInputCommandInteraction, PermissionFlagsBits, type GuildMember } from "discord.js"
+import type { KirinoCommand, Kirino } from "../../lib/misc/types"
 import { denied, error, success } from "../../lib/misc/format"
-import { XpGuild } from "../../lib/misc/database"
+import type { XpGuild } from "../../lib/misc/database"
 import { t } from "../../lib/misc/i18n"
 
 export const command: KirinoCommand = {

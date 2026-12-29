@@ -1,10 +1,10 @@
-import { ChannelType, Collection, Events, Message, PartialMessage, PermissionFlagsBits } from "discord.js"
-import { Database } from "bun:sqlite"
+import { ChannelType, Collection, Events, type Message, type PartialMessage, PermissionFlagsBits } from "discord.js"
+import type { Database } from "bun:sqlite"
 import i18next from "i18next"
 import checkBanwords from "../lib/banwords/check_banwords"
 import removeDeletedRolesRewards from "../lib/rolerewards/remove_deleted_roles_rewards"
-import { Kirino } from "../lib/misc/types"
-import { Afk, XpBlacklistedChannel, XpBlacklistedRole, XpGuild, XpProfile, XpRole } from "../lib/misc/database"
+import type { Kirino } from "../lib/misc/types"
+import type { Afk, XpBlacklistedChannel, XpBlacklistedRole, XpGuild, XpProfile, XpRole } from "../lib/misc/database"
 import { t } from "../lib/misc/i18n"
 
 export function eventHandler(bot: Kirino) {

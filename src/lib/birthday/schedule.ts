@@ -1,7 +1,7 @@
-import { TextChannel } from "discord.js"
+import type { TextChannel } from "discord.js"
 import schedule from "node-schedule"
-import { Kirino } from "../misc/types"
-import { BirthdayMetadata } from "../misc/database"
+import type { Kirino } from "../misc/types"
+import type { BirthdayMetadata } from "../misc/database"
 import { t } from "../misc/i18n"
 
 export function scheduleBirthday(bot: Kirino, user_id: string, day: number, month: number) {

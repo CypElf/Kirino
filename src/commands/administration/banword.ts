@@ -1,7 +1,7 @@
-import { SlashCommandBuilder, ChatInputCommandInteraction, PermissionFlagsBits } from "discord.js"
-import { Kirino, KirinoCommand } from "../../lib/misc/types"
+import { SlashCommandBuilder, type ChatInputCommandInteraction, PermissionFlagsBits } from "discord.js"
+import type { Kirino, KirinoCommand } from "../../lib/misc/types"
 import { success, error } from "../../lib/misc/format"
-import { Banword } from "../../lib/misc/database"
+import type { Banword } from "../../lib/misc/database"
 import { t } from "../../lib/misc/i18n"
 
 export const command: KirinoCommand = {

@@ -1,8 +1,8 @@
-import { SlashCommandBuilder, ChatInputCommandInteraction, ModalBuilder, TextInputBuilder, TextInputStyle, ActionRowBuilder, ModalActionRowComponentBuilder, ModalSubmitInteraction, Locale } from "discord.js"
+import { SlashCommandBuilder, type ChatInputCommandInteraction, ModalBuilder, TextInputBuilder, TextInputStyle, ActionRowBuilder, type ModalActionRowComponentBuilder, type ModalSubmitInteraction, Locale } from "discord.js"
 import i18next from "i18next"
 import { deflateSync } from "zlib"
 import paste from "../../lib/misc/paste"
-import { KirinoCommand, Kirino } from "../../lib/misc/types"
+import type { KirinoCommand, Kirino } from "../../lib/misc/types"
 import { success, what } from "../../lib/misc/format"
 import { t } from "../../lib/misc/i18n"
 

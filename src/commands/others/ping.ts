@@ -1,5 +1,5 @@
-import { SlashCommandBuilder, ChatInputCommandInteraction } from "discord.js"
-import { KirinoCommand, Kirino } from "../../lib/misc/types"
+import { SlashCommandBuilder, type ChatInputCommandInteraction } from "discord.js"
+import type { KirinoCommand, Kirino } from "../../lib/misc/types"
 import { success, what } from "../../lib/misc/format"
 
 export const command: KirinoCommand = {

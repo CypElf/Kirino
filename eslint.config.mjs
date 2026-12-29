@@ -24,6 +24,13 @@ export default defineConfig([{
 
     rules: {
         "@typescript-eslint/ban-ts-comment": "off",
+
+        "@typescript-eslint/consistent-type-imports": ["error", {
+            fixStyle: "inline-type-imports"
+        }],
+
+        "@typescript-eslint/no-import-type-side-effects": "error",
+
         "no-undef": "off",
 
         curly: ["error", "multi-line"],

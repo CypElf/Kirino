@@ -1,5 +1,5 @@
-import { SlashCommandBuilder, ChatInputCommandInteraction, GuildMember, PermissionFlagsBits, User } from "discord.js"
-import { KirinoCommand, Kirino } from "../../lib/misc/types"
+import { SlashCommandBuilder, type ChatInputCommandInteraction, type GuildMember, PermissionFlagsBits, type User } from "discord.js"
+import type { KirinoCommand, Kirino } from "../../lib/misc/types"
 import { what, denied, error } from "../../lib/misc/format"
 import { t } from "../../lib/misc/i18n"
 

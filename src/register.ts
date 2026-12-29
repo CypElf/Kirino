@@ -1,8 +1,8 @@
-import { REST, RESTPostAPIChatInputApplicationCommandsJSONBody, Routes } from "discord.js"
+import { REST, type RESTPostAPIChatInputApplicationCommandsJSONBody, Routes } from "discord.js"
 import dotenv from "dotenv"
 import path from "path"
 import fs from "fs"
-import { CommandFileObject } from "./lib/misc/types"
+import type { CommandFileObject } from "./lib/misc/types"
 
 dotenv.config({ quiet: true })
 

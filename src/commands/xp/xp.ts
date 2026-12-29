@@ -1,10 +1,10 @@
-import { SlashCommandBuilder, ChatInputCommandInteraction, AttachmentBuilder, PermissionFlagsBits, ActionRowBuilder, GuildMember, Message, ButtonInteraction, ButtonBuilder, ButtonStyle, ComponentType, ChannelType } from "discord.js"
+import { SlashCommandBuilder, type ChatInputCommandInteraction, AttachmentBuilder, PermissionFlagsBits, ActionRowBuilder, type GuildMember, type Message, type ButtonInteraction, ButtonBuilder, ButtonStyle, ComponentType, ChannelType } from "discord.js"
 import Canvas from "canvas"
-import { CanvasRenderingContext2D } from "canvas"
-import { KirinoCommand, Kirino } from "../../lib/misc/types"
+import type { CanvasRenderingContext2D } from "canvas"
+import type { KirinoCommand, Kirino } from "../../lib/misc/types"
 import { denied, error, success, what } from "../../lib/misc/format"
-import { XpGuild, XpProfile } from "../../lib/misc/database"
-import { Database } from "bun:sqlite"
+import type { XpGuild, XpProfile } from "../../lib/misc/database"
+import type { Database } from "bun:sqlite"
 import { t } from "../../lib/misc/i18n"
 
 type Mee6LeaderboardResponse = {

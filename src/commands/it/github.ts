@@ -1,6 +1,6 @@
-import { SlashCommandBuilder, ChatInputCommandInteraction, ColorResolvable, EmbedBuilder, time } from "discord.js"
+import { SlashCommandBuilder, type ChatInputCommandInteraction, type ColorResolvable, EmbedBuilder, time } from "discord.js"
 import dayjs from "dayjs"
-import { KirinoCommand, Kirino } from "../../lib/misc/types"
+import type { KirinoCommand, Kirino } from "../../lib/misc/types"
 import getDominantColor from "../../lib/misc/get_dominant_color"
 import { what } from "../../lib/misc/format"
 import { t } from "../../lib/misc/i18n"

@@ -1,5 +1,5 @@
-import { SlashCommandBuilder, roleMention, ChatInputCommandInteraction, EmbedBuilder, time } from "discord.js"
-import { KirinoCommand, Kirino } from "../../lib/misc/types"
+import { SlashCommandBuilder, roleMention, type ChatInputCommandInteraction, EmbedBuilder, time } from "discord.js"
+import type { KirinoCommand, Kirino } from "../../lib/misc/types"
 import getDominantColor from "../../lib/misc/get_dominant_color"
 import { t } from "../../lib/misc/i18n"
 

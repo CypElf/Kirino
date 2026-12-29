@@ -1,8 +1,8 @@
-import { SlashCommandBuilder, ChatInputCommandInteraction } from "discord.js"
+import { SlashCommandBuilder, type ChatInputCommandInteraction } from "discord.js"
 import i18next from "i18next"
-import { KirinoCommand, Kirino } from "../../lib/misc/types"
+import type { KirinoCommand, Kirino } from "../../lib/misc/types"
 import { error, success } from "../../lib/misc/format"
-import { XpGuild } from "../../lib/misc/database"
+import type { XpGuild } from "../../lib/misc/database"
 import { t } from "../../lib/misc/i18n"
 
 export const command: KirinoCommand = {

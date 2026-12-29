@@ -1,9 +1,9 @@
-import { SlashCommandBuilder, Channel, ChannelType, ChatInputCommandInteraction, GuildMember, PermissionFlagsBits } from "discord.js"
+import { SlashCommandBuilder, type Channel, ChannelType, type ChatInputCommandInteraction, type GuildMember, PermissionFlagsBits } from "discord.js"
 import resetJoin from "../../lib/joins_leaves/reset_join"
 import formatJoinLeaveMessage from "../../lib/joins_leaves/format_join_leave_message"
-import { KirinoCommand, Kirino } from "../../lib/misc/types"
+import type { KirinoCommand, Kirino } from "../../lib/misc/types"
 import { success, error } from "../../lib/misc/format"
-import { JoinLeave } from "../../lib/misc/database"
+import type { JoinLeave } from "../../lib/misc/database"
 import { t } from "../../lib/misc/i18n"
 
 export const command: KirinoCommand = {

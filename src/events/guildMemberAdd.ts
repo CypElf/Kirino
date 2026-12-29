@@ -1,7 +1,7 @@
 import resetJoin from "../lib/joins_leaves/reset_join"
 import formatJoinLeaveMessage from "../lib/joins_leaves/format_join_leave_message"
-import { Kirino } from "../lib/misc/types"
-import { JoinLeave } from "../lib/misc/database"
+import type { Kirino } from "../lib/misc/types"
+import type { JoinLeave } from "../lib/misc/database"
 import { ChannelType, Events } from "discord.js"
 
 export function eventHandler(bot: Kirino) {
