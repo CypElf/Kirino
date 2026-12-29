@@ -1,0 +1,6 @@
+*
+!package.json
+!bun.lock
+!database.sql
+!languages
+!src

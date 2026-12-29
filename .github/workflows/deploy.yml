@@ -14,27 +14,73 @@ jobs:
   check:
     uses: ./.github/workflows/lint.yml
 
-  deploy:
+  build:
     needs: check
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
     steps:
-      - name: Deploy Kirino
-        uses: appleboy/ssh-action@0ff4204d59e8e51228ff73bce53f80d53301dee2 # v1.2.5
+      - uses: actions/checkout@v7
+      - uses: docker/setup-buildx-action@v4
+      - uses: docker/login-action@v4
         with:
-          host: ${{secrets.SSH_HOST}}
-          username: ${{secrets.SSH_LOGIN}}
-          key: ${{secrets.SSH_KEY}}
-          port: ${{secrets.SSH_PORT}}
-          script: |
-            source ~/.nvm/nvm.sh
-            nvm use --lts
-            export BUN_INSTALL="$HOME/.bun"
-            export PATH="$BUN_INSTALL/bin:$PATH"
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - uses: docker/build-push-action@v7
+        with:
+          context: .
+          push: true
+          tags: |
+            ghcr.io/cypelf/kirino:latest
+            ghcr.io/cypelf/kirino:${{ github.sha }}
+          labels: org.opencontainers.image.source=https://github.com/${{ github.repository }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
 
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment: production
+    permissions:
+      contents: read
+      packages: read
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Copy the compose file
+        uses: appleboy/scp-action@ff85246acaad7bdce478db94a363cd2bf7c90345 # v1.0.0
+        with:
+          host: ${{ secrets.SSH_HOST }}
+          username: ${{ vars.SSH_LOGIN }}
+          key: ${{ secrets.SSH_KEY }}
+          port: ${{ secrets.SSH_PORT }}
+          source: compose.yaml
+          target: /srv/kirino
+
+      - name: Run the new image
+        uses: appleboy/ssh-action@0ff4204d59e8e51228ff73bce53f80d53301dee2 # v1.2.5
+        env:
+          REGISTRY_USER: ${{ github.actor }}
+          REGISTRY_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          host: ${{ secrets.SSH_HOST }}
+          username: ${{ vars.SSH_LOGIN }}
+          key: ${{ secrets.SSH_KEY }}
+          port: ${{ secrets.SSH_PORT }}
+          envs: REGISTRY_USER,REGISTRY_TOKEN
+          script: |
             set -e
-            cd kirino
-            git fetch "https://${{secrets.SSH_LOGIN}}:${{secrets.SSH_GITHUB_TOKEN}}@github.com/CypElf/Kirino.git" master
-            git reset --hard ${{github.sha}}
-            bun install --frozen-lockfile
-            bun registerProd
-            pm2 restart kirino
+            cd /srv/kirino
+            echo "$REGISTRY_TOKEN" | docker login ghcr.io -u "$REGISTRY_USER" --password-stdin
+            trap 'docker logout ghcr.io' EXIT
+            docker compose pull
+            docker compose run --rm kirino bun registerProd
+            docker compose up -d --remove-orphans
+            docker image prune -f
+            sleep 15
+            if [ "$(docker inspect -f '{{.RestartCount}}' "$(docker compose ps -aq kirino)")" != 0 ]; then
+              docker compose logs --tail 50 kirino
+              exit 1
+            fi

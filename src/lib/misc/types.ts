@@ -40,16 +40,17 @@ export class Kirino extends Client {
         this.birthdaysJobs = new Collection()
 
         // Create database from schema if it doesn't exist
-        if (!fs.existsSync(__dirname + "/../../../database.db")) {
+        const databasePath = process.env.DATABASE_PATH ?? __dirname + "/../../../database.db"
+        if (!fs.existsSync(databasePath)) {
             if (!fs.existsSync(__dirname + "/../../../database.sql")) {
                 throw new Error("The database schema file, database.sql, is missing in the project root.")
             }
             const schema = fs.readFileSync(__dirname + "/../../../database.sql", "utf-8")
-            const db = new Database(__dirname + "/../../../database.db")
+            const db = new Database(databasePath)
             db.exec(schema)
             db.close()
         }
 
-        this.db = new Database(__dirname + "/../../../database.db")
+        this.db = new Database(databasePath)
     }
 }

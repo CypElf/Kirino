@@ -16,7 +16,7 @@
     "typecheck": "tsc --noEmit",
     "registerProd": "bun run src/register.ts",
     "registerDebug": "bun run src/register.ts --debug",
-    "prepare": "husky"
+    "prepare": "husky || true"
   },
   "dependencies": {
     "canvas": "^3.2.5",

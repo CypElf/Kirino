@@ -1,0 +1,26 @@
+name: kirino
+
+services:
+  kirino:
+    image: ghcr.io/cypelf/kirino:${KIRINO_TAG:-latest}
+    restart: unless-stopped
+    init: true
+    env_file: .env
+    environment:
+      TZ: Europe/Paris
+    ports:
+      - 127.0.0.1:62150:62150
+    volumes:
+      - data:/app/data
+    read_only: true
+    tmpfs: /tmp
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: "3"
+
+volumes:
+  data:
